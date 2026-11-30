@@ -151,8 +151,7 @@
     }
 
     .progress-bar-fill {
-      /* 更新為 5/16 進度 */
-      width: calc((5 / 16) * 100%);
+      width: 0%;
       height: 100%;
       background: var(--border-gold);
       box-shadow: 0 0 8px var(--gold-primary);
@@ -307,66 +306,84 @@
       <h1 class="author-name">余梓豪</h1>
       <p class="subtitle">網頁程式設計 學習作品集</p>
 
-      <!-- 闖關進度條 (更新為 5/16) -->
+      <!-- 闖關進度條 (由 JS 自動計算更新) -->
       <div class="quest-progress">
-        <div class="progress-text">QUEST PROGRESS: 5 / 16</div>
+        <div class="progress-text" id="progressText">QUEST PROGRESS: 0 / 16</div>
         <div class="progress-bar-bg">
-          <div class="progress-bar-fill"></div>
+          <div class="progress-bar-fill" id="progressFill"></div>
         </div>
       </div>
     </header>
 
-    <!-- 16 個按鈕區域 -->
-    <main class="quest-grid">
-      <!-- 按鈕 1 (已解鎖) -->
-      <a href="w1/index.html" class="quest-card unlocked">
-        <span class="quest-number">WEEK 01</span>
-        <span class="quest-title">Week1-數位名片</span>
-        <span class="status-tag">✦ 已解鎖</span>
-      </a>
-
-      <!-- 按鈕 2 (已解鎖) -->
-      <a href="w2/index.html" class="quest-card unlocked">
-        <span class="quest-number">WEEK 02</span>
-        <span class="quest-title">Week 2-今天吃甚麼?</span>
-        <span class="status-tag">✦ 已解鎖</span>
-      </a>
-
-      <!-- 按鈕 3 (已解鎖) -->
-      <a href="w3/index.html" class="quest-card unlocked">
-        <span class="quest-number">WEEK 03</span>
-        <span class="quest-title">Week 3-動態留言板</span>
-        <span class="status-tag">✦ 已解鎖</span>
-      </a>
-
-      <!-- 按鈕 4 (已解鎖) -->
-      <a href="w4/index.html" class="quest-card unlocked">
-        <span class="quest-number">WEEK 04</span>
-        <span class="quest-title">Week 4-悄悄话</span>
-        <span class="status-tag">✦ 已解鎖</span>
-      </a>
-
-      <!-- 按鈕 5 (已解鎖 - 新增) -->
-      <a href="w5/index.html" class="quest-card unlocked">
-        <span class="quest-number">WEEK 05</span>
-        <span class="quest-title">Week 5-作業五</span>
-        <span class="status-tag">✦ 已解鎖</span>
-      </a>
-
-      <!-- 按鈕 6 ~ 16 (未解鎖) -->
-      <div class="quest-card locked"><span class="quest-number">WEEK 06</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-      <div class="quest-card locked"><span class="quest-number">WEEK 07</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-      <div class="quest-card locked"><span class="quest-number">WEEK 08</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-      <div class="quest-card locked"><span class="quest-number">WEEK 09</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-      <div class="quest-card locked"><span class="quest-number">WEEK 10</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-      <div class="quest-card locked"><span class="quest-number">WEEK 11</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-      <div class="quest-card locked"><span class="quest-number">WEEK 12</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-      <div class="quest-card locked"><span class="quest-number">WEEK 13</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-      <div class="quest-card locked"><span class="quest-number">WEEK 14</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-      <div class="quest-card locked"><span class="quest-number">WEEK 15</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-      <div class="quest-card locked"><span class="quest-number">WEEK 16</span><span class="quest-title">未解鎖任務</span><span class="lock-icon">🔒</span></div>
-    </main>
+    <!-- 16 個按鈕區域 (由 JS 自動渲染生成) -->
+    <main class="quest-grid" id="questGrid"></main>
   </div>
+
+  <script>
+    // ==========================================
+    // 控制台：未來每次解鎖新作業，只要改這裡！
+    // ==========================================
+    const unlockedCount = 6; // 👈 改成 7 就自動解鎖第 7 週，以此類推
+
+    const questTitles = [
+      "Week1-數位名片",
+      "Week 2-今天吃甚麼?",
+      "Week 3-動態留言板",
+      "Week 4-悄悄话",
+      "Week 5-心電感應",
+      "Week 6-拍照二選一",
+      "Week 7-作業七",
+      "Week 8-作業八",
+      "Week 9-作業九",
+      "Week 10-作業十",
+      "Week 11-作業十一",
+      "Week 12-作業十二",
+      "Week 13-作業十三",
+      "Week 14-作業十四",
+      "Week 15-作業十五",
+      "Week 16-作業十六"
+    ];
+
+    // ==========================================
+    // 自動渲染進度條與 16 張任務卡片
+    // ==========================================
+    const totalQuests = questTitles.length;
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+    const questGrid = document.getElementById("questGrid");
+
+    // 1. 更新進度文字與進度條寬度
+    progressText.textContent = `QUEST PROGRESS: ${unlockedCount} / ${totalQuests}`;
+    progressFill.style.width = `${(unlockedCount / totalQuests) * 100}%`;
+
+    // 2. 動態生成 16 張卡片
+    questTitles.forEach((title, index) => {
+      const weekNum = index + 1;
+      const weekLabel = `WEEK ${String(weekNum).padStart(2, "0")}`;
+      const isUnlocked = weekNum <= unlockedCount;
+
+      if (isUnlocked) {
+        const card = document.createElement("a");
+        card.href = `w${weekNum}/index.html`;
+        card.className = "quest-card unlocked";
+        card.innerHTML = `
+          <span class="quest-number">${weekLabel}</span>
+          <span class="quest-title">${title}</span>
+          <span class="status-tag">✦ 已解鎖</span>
+        `;
+        questGrid.appendChild(card);
+      } else {
+        const card = document.createElement("div");
+        card.className = "quest-card locked";
+        card.innerHTML = `
+          <span class="quest-number">${weekLabel}</span>
+          <span class="quest-title">未解鎖任務</span>
+          <span class="lock-icon">🔒</span>
+        `;
+        questGrid.appendChild(card);
+      }
+    });
+  </script>
 
 </body>
 </html>
